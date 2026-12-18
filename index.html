@@ -1,62 +1,20 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#17130f"><link rel="manifest" href="manifest.json">
-<title>My Cigar Journal</title>
-<style>
-:root{color-scheme:dark;--bg:#17130f;--panel:#241d17;--gold:#c99a55;--muted:#b8aa99}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f6eee4;font:16px system-ui,sans-serif}
-header{padding:24px 18px;background:linear-gradient(135deg,#382719,#17130f);border-bottom:1px solid #59432d}
-h1{margin:0;color:var(--gold);font-family:Georgia,serif;font-size:29px}header p{margin:7px 0 0;color:var(--muted)}
-nav{display:flex;gap:8px;padding:12px;overflow:auto;background:#1e1813;position:sticky;top:0}
-button,.tab{background:#3a2c20;color:#f6eee4;border:1px solid #715536;border-radius:9px;padding:10px 13px;font-weight:600}
-button.primary{background:var(--gold);color:#1b140e;border:0}
-main{max-width:850px;margin:auto;padding:16px}
-section{display:none}section.active{display:block}
-.card{background:var(--panel);border:1px solid #49392a;border-radius:13px;padding:15px;margin:12px 0}
-h2{color:var(--gold);font-family:Georgia,serif;margin:4px 0 12px}
-label{display:block;color:var(--muted);font-size:13px;margin:10px 0 5px}
-input,textarea,select{width:100%;padding:11px;border-radius:8px;border:1px solid #65503a;background:#17130f;color:#fff;font:inherit}
-textarea{min-height:80px} .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
-.small{color:var(--muted);font-size:13px}.cigar{display:flex;gap:12px;align-items:center}.cigar img{width:76px;height:76px;object-fit:cover;border-radius:8px;background:#100d0a}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.hidden{display:none}
-</style></head>
-<body>
-<header><h1>My Cigar Journal</h1><p>Your personal collection, tasting notes & Cigar Passport.</p></header>
-<nav>
-<button onclick="tab('collection')">Collection</button><button onclick="tab('add')">Add cigar</button><button onclick="tab('log')">Log a smoke</button><button onclick="tab('passport')">Cigar Passport</button><button onclick="tab('backup')">Backup</button>
-</nav>
-<main>
-<section id="collection" class="active"><h2>My collection</h2><input id="search" placeholder="Search your cigars…" oninput="render()"><div id="list"></div></section>
-<section id="add"><div class="card"><h2>Add cigar by photo</h2><p class="small">Start with a clear photo of the cigar band and, if possible, the cigar itself. Use ChatGPT to identify it, then save the confirmed details below.</p><form id="cigarForm">
-<label>1. Take or upload a cigar photo</label><input name="photo" id="cigarPhoto" type="file" accept="image/*" capture="environment" required><div class="actions"><button type="button" onclick="copyIdentifyPrompt()">Copy photo-identification prompt</button></div><p class="small">After choosing the photo, attach that same picture in this ChatGPT conversation. I can identify it and give you the details to enter here.</p><div class="grid"><div><label>Brand</label><input name="brand" required></div><div><label>Cigar name</label><input name="name" required></div><div><label>Vitola / size</label><input name="vitola"></div><div><label>Wrapper</label><input name="wrapper"></div><div><label>Country</label><input name="country"></div><div><label>Strength</label><select name="strength"><option>Unknown</option><option>Mild</option><option>Medium</option><option>Medium-Full</option><option>Full</option></select></div><div><label>Quantity</label><input name="quantity" type="number" min="0" value="1"></div><div><label>Price paid ($)</label><input name="price" type="number" min="0" step=".01"></div></div>
-<label>Expected flavor notes / details</label><textarea name="notes"></textarea><div class="actions"><button class="primary">Save cigar to collection</button></div></form></div></section>
-<section id="log"><div class="card"><h2>Log a smoke</h2><form id="logForm"><label>Cigar</label><select name="cigar" id="cigarSelect" required></select><label>Date</label><input type="date" name="date" required><div class="grid"><div><label>Overall rating (1–10)</label><input type="number" name="rating" min="1" max="10" value="8"></div><div><label>Pairing</label><input name="pairing"></div></div><label>Tasting notes</label><textarea name="notes" placeholder="First, second and final third; flavors, burn, draw…"></textarea><label>Occasion / memory</label><textarea name="memory"></textarea><div class="actions"><button class="primary">Save smoke</button></div></form></div></section>
-<section id="passport"><h2>My Cigar Passport</h2><div id="passportContent"></div><button onclick="window.print()">Print / save as PDF</button></section>
-<section id="backup"><div class="card"><h2>Backup & restore</h2><p class="small">Your journal is stored in this browser on this device. Export a backup regularly. Clearing browser data may erase your journal.</p><div class="actions"><button class="primary" onclick="backup()">Download backup</button><label style="margin:0"><input type="file" accept="application/json" onchange="restore(event)"></label></div><button onclick="exportCSV()">Export smoke log as CSV</button></div></section>
-</main>
-<script>
-const DB='cigarJournalFreeV1';let data={cigars:[],logs:[]};
-function load(){try{data=JSON.parse(localStorage.getItem(DB))||data}catch(e){}render()}
-function save(){localStorage.setItem(DB,JSON.stringify(data));render()}
-function tab(id){document.querySelectorAll('main section').forEach(s=>s.classList.toggle('active',s.id===id));}
-function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function render(){
- const q=(document.getElementById('search')?.value||'').toLowerCase();
- const items=data.cigars.filter(c=>(c.brand+' '+c.name).toLowerCase().includes(q));
- document.getElementById('list').innerHTML=items.length?items.map(c=>`<div class="card cigar">${c.photo?`<img src="${c.photo}">`:'<div class="cigar" style="width:76px;height:76px;justify-content:center;background:#17130f;border-radius:8px">🚬</div>'}<div><b>${esc(c.brand)} ${esc(c.name)}</b><div class="small">${esc(c.vitola||'')} · ${esc(c.wrapper||'')} · Qty: ${c.quantity||0}</div><div class="small">${esc(c.notes||'')}</div></div></div>`).join(''):'<p class="small">No cigars yet. Add your first cigar to get started.</p>';
- const sel=document.getElementById('cigarSelect');if(sel)sel.innerHTML=data.cigars.map((c,i)=>`<option value="${i}">${esc(c.brand)} ${esc(c.name)}</option>`).join('');
- const total=data.logs.length,avg=total?(data.logs.reduce((a,l)=>a+Number(l.rating||0),0)/total).toFixed(1):'—';
- document.getElementById('passportContent').innerHTML=`<div class="card"><div class="grid"><div><div class="small">Cigars in collection</div><h2>${data.cigars.length}</h2></div><div><div class="small">Smokes recorded</div><h2>${total}</h2></div><div><div class="small">Average rating</div><h2>${avg}</h2></div></div></div>`+(total?data.logs.slice().reverse().map(l=>{let c=data.cigars[l.cigar]||{};return `<div class="card"><b>${esc(c.brand||'Cigar')} ${esc(c.name||'')}</b><div class="small">${esc(l.date)} · Rating: ${esc(l.rating)}/10</div><p>${esc(l.notes||'')}</p><p class="small">${esc(l.memory||'')}</p></div>`}).join(''):'<p class="small">Your smoke history will appear here.</p>');
-}
-function copyIdentifyPrompt(){const t="Please identify this cigar from the attached photo. Read the band carefully. Give me the most likely brand and cigar name, vitola/size, wrapper, country of origin, strength, and any identifying details. Separate confirmed details from guesses, and tell me what additional photo would help if uncertain. Format the result as fields I can enter into my cigar journal.";if(navigator.clipboard?.writeText){navigator.clipboard.writeText(t).then(()=>alert('Prompt copied. Now attach the cigar photo in this ChatGPT conversation.')).catch(()=>alert(t))}else{alert(t)}}
-document.getElementById('cigarForm').addEventListener('submit',async e=>{e.preventDefault();let f=e.target,fd=new FormData(f),photo='';let file=fd.get('photo');if(file&&file.size){photo=await new Promise(r=>{let rd=new FileReader();rd.onload=()=>r(rd.result);rd.readAsDataURL(file)})}let c=Object.fromEntries(fd.entries());delete c.photo;c.photo=photo;data.cigars.push(c);save();f.reset();tab('collection')});
-document.getElementById('logForm').addEventListener('submit',e=>{e.preventDefault();let o=Object.fromEntries(new FormData(e.target).entries());o.cigar=Number(o.cigar);data.logs.push(o);save();e.target.reset();tab('passport')});
-function download(name,content,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
-function backup(){download('my-cigar-journal-backup.json',JSON.stringify(data,null,2),'application/json')}
-function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.cigars)||!Array.isArray(x.logs))throw 0;data=x;save();alert('Backup restored.')}catch(_){alert('That backup file could not be read.')}};r.readAsText(f)}
-function exportCSV(){let rows=[['Date','Cigar','Rating','Pairing','Notes','Memory'],...data.logs.map(l=>{let c=data.cigars[l.cigar]||{};return [l.date,(c.brand||'')+' '+(c.name||''),l.rating,l.pairing,l.notes,l.memory]})];download('cigar-smoke-log.csv',rows.map(r=>r.map(v=>'"'+String(v||'').replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv')}
-load();
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-</script></body></html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#121110" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
+    <title>My Cigar Journal</title>
+    <script type="module" crossorigin src="./index-DoBzIQiz.js"></script>
+    <link rel="stylesheet" crossorigin href="./index-Dhjzb_4P.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
