@@ -1,0 +1,10 @@
+{
+  "name": "My Cigar Journal",
+  "short_name": "Cigar Journal",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#171513",
+  "theme_color": "#171513",
+  "description": "A private, offline-first cigar collection and tasting journal.",
+  "icons": []
+}
