@@ -1,7 +1,7 @@
 // Offline cache for My Cigar Journal. PRECACHE is filled in at build time (see vite.config.ts).
-const VERSION = '1797564847466'
+const VERSION = '1797565395524'
 const CACHE = 'cigar-journal-' + VERSION
-const PRECACHE = ["./","./html2canvas-B5WaC-aQ.js","./icon-192.png","./icon-512.png","./icon-maskable-512.png","./icon.svg","./index-Dhjzb_4P.css","./index-DoBzIQiz.js","./index.es-bLTFqRVO.js","./index.html","./manifest.webmanifest","./purify.es-D0l3hBMH.js"]
+const PRECACHE = ["./","./html2canvas-BB6sSekp.js","./icon-192.png","./icon-512.png","./icon-maskable-512.png","./icon.svg","./index-DH-FIj8Z.js","./index-Dhjzb_4P.css","./index.es-D2x49Ae2.js","./index.html","./manifest.webmanifest","./purify.es-D0l3hBMH.js"]
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()))
